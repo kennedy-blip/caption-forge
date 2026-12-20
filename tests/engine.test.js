@@ -50,3 +50,19 @@ test('malformed SRT blocks are reported without discarding valid cues', () => {
 test('empty SRT produces no cues', () => {
   assert.deepEqual(parseSrt('  \n\r\n').cues, []);
 });
+
+test('SRT export and import preserve cue text and millisecond timing', () => {
+  const original = [
+    { startMs: 125, endMs: 1875, text: 'A short line' },
+    { startMs: 2500, endMs: 4750, text: 'Two lines\\nwith a break' }
+  ];
+  const parsed = parseSrt(serializeSrt(original));
+  assert.equal(parsed.unparsed.length, 0);
+  assert.deepEqual(parsed.cues.map(({startMs,endMs,text}) => ({startMs,endMs,text})), original);
+});
+
+test('timecode supports the documented upper boundary', () => {
+  assert.equal(parseTimecode('99:59:59,999'), 359999999);
+  assert.equal(formatTimecode(359999999), '99:59:59,999');
+  assert.throws(() => parseTimecode('100:00:00,000'));
+});
